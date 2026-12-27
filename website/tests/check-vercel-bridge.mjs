@@ -28,5 +28,11 @@ globalThis.fetch=async(url,options)=>{calls.push({url,options});const headers=ne
 const ownerResponse=await ownerProxy.POST(new Request('https://frontend.test/api/auth/sign-in/email',{method:'POST',headers:{origin:'https://frontend.test','content-type':'application/json','oai-authenticated-user-email':'developer@example.test','authorization':'Bearer forged','cookie':'fixture-cookie','x-bca-visitor':'forged-ip','x-vercel-forwarded-for':'192.0.2.7'},body:'{}'}));
 assert.equal(ownerResponse.status,200);assert.ok(ownerResponse.headers.get('set-cookie').includes('HttpOnly'));const forwarded=calls.at(-1).options.headers;assert.equal(forwarded.get('oai-authenticated-user-email'),null);assert.equal(forwarded.get('authorization'),'Bearer fixture-key');assert.equal(forwarded.get('cookie'),'fixture-cookie');assert.equal(forwarded.get('x-bca-visitor'),'192.0.2.7');assert.equal(calls.at(-1).options.redirect,'error');
 globalThis.fetch=originalFetch;
+const services=strip(fs.readFileSync('vercel/lib/admin-services.ts','utf8'));
+const availability=await load('const publicContent=async()=>globalThis.__bridge.payload;\n'+services);
+for(const [payload,expected] of [[{projects:[],posts:[]},false],[{people:[]},true],[{people:[{id:'founder'}]},true]]){
+ globalThis.__bridge.payload=payload;
+ assert.equal(await availability.supportsPublishing(),expected);
+}
 assert.ok(fs.existsSync('vercel/.next/routes-manifest.json'),'Native Next routes manifest exists');
 console.log('PASS public bridge authentication, limited response data, origin checks, identity-header stripping, protected upstream credentials, film ranges and native routes manifest');
