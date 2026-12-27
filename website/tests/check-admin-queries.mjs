@@ -20,10 +20,11 @@ await db.insert(schema.materials).values({id:'file',project:'irin',title:'Privat
 for(const status of ['draft','published'])await db.insert(schema.blogPosts).values({slug:status,title:status,excerpt:'summary',body:'text',category:'Studio notes',status,updatedAt:now,createdAt:now});
 const projects=await load(fs.readFileSync('lib/projects.ts','utf8'));
 Object.assign(globalThis.__deskQueries,schema,projects,{getDb:()=>db});
-const {getProjects}=await load('const {getDb,projectContent,projects}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/content.ts','utf8')));
+Object.assign(globalThis.__deskQueries,await load('const {projects,statuses}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/showcase.ts','utf8'))));
+const {getProjects}=await load('const {getDb,projectContent,readCollection,visible}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/content.ts','utf8')));
 const model=await load('const {projects,statuses}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/admin-model.ts','utf8')));
 Object.assign(globalThis.__deskQueries,model,{getProjects});
-const {getDeskData}=await load('const {getDb,enquiries,grants,materials,audit,blogPosts,projectContent,projects,and,count,desc,eq,gt,lte,like,or,deskQuery,pageSize}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/admin-data.ts','utf8')));
+const {getDeskData}=await load('const {getDb,enquiries,grants,materials,audit,blogPosts,projectContent,readCollection,and,count,desc,eq,gt,lte,like,or,deskQuery,pageSize}=globalThis.__deskQueries;\n'+strip(fs.readFileSync('lib/admin-data.ts','utf8')));
 let data=await getDeskData(model.deskQuery({view:'overview'}));assert.equal(data.counts.enquiries,25);assert.equal(data.counts.new,3);assert.equal(data.counts.active,1);assert.equal(data.counts.published,1);assert.equal(data.counts.drafts,1);assert.equal(data.counts.files,1);
 data=await getDeskData(model.deskQuery({view:'inbox'}));assert.equal(data.rows.length,20);assert.equal(data.total,25);assert.equal(data.rows[0].id,'r-00');
 data=await getDeskData(model.deskQuery({view:'inbox',page:'999'}));assert.equal(data.page,2);assert.equal(data.rows.length,5);

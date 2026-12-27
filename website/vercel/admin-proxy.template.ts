@@ -1,5 +1,5 @@
 import {backendHeaders,backendOrigin} from '@/lib/backend';
-const routeAllowed=(path:string)=>/^\/api\/auth\/(sign-in\/email|sign-out|get-session|change-password|list-sessions|revoke-session|revoke-sessions|revoke-other-sessions|ok)$/.test(path)||/^\/api\/admin(?:\/(?:blog|export))?$/.test(path)||/^\/api\/materials\/[a-zA-Z0-9-]{1,100}$/.test(path);
+const routeAllowed=(path:string)=>/^\/api\/auth\/(sign-in\/email|sign-out|get-session|change-password|list-sessions|revoke-session|revoke-sessions|revoke-other-sessions|ok)$/.test(path)||/^\/api\/admin(?:\/(?:blog|export|publishing))?$/.test(path)||/^\/api\/materials\/[a-zA-Z0-9-]{1,100}$/.test(path);
 async function forwardOwnerRequest(req:Request){
  const url=new URL(req.url);
  if(!routeAllowed(url.pathname))return Response.json({error:'Access denied.'},{status:403});

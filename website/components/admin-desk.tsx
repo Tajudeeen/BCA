@@ -9,7 +9,7 @@ import type {DeskData} from '@/lib/admin-data';
 type Row=Record<string,unknown>;
 type Query=ReturnType<typeof deskQuery>;
 const date=(value:unknown)=>new Date(Number(value)).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'});
-const name=(slug:unknown)=>projects.find(p=>p.slug===slug)?.name||'Studio';
+
 const labels:Record<string,string>={organization:'Organization',country:'Country',intent:'Intended use',message:'Message',supportType:'Support type',offer:'Offer',listingConsent:'Public recognition consent',privacyConsent:'Privacy consent'};
 function Empty({title,text}:{title:string;text:string}){return <div className="desk-empty"><Inbox size={28} aria-hidden="true"/><h2>{title}</h2><p>{text}</p></div>;}
 function Badge({status}:{status:string}){return <span className={'desk-badge desk-badge-'+status}>{status}</span>;}
@@ -18,7 +18,9 @@ export function AdminDesk({query,data,account,services}:{query:Query;data:DeskDa
  const [dirty,setDirty]=useState(false);
  useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return ()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  const discard=()=>!dirty||window.confirm('Discard your unsaved changes?');
- const [selected,setSelected]=useState<string|null>(null);const [project,setProject]=useState(data.content[0]?.slug||'');const prefill={email:/^\S+@\S+\.\S+$/.test(query.q)?query.q:'',project:query.project||projects[0].slug};
+ const projects=data.content;
+ const name=(slug:unknown)=>projects.find(p=>p.slug===slug)?.name||(slug==='studio'?'Studio':String(slug||'Studio'));
+ const [selected,setSelected]=useState<string|null>(null);const [project,setProject]=useState(data.content[0]?.slug||'');const prefill={email:/^\S+@\S+\.\S+$/.test(query.q)?query.q:'',project:query.project||projects[0]?.slug||''};
  const disabled=busy||pending;
  function refresh(){if(discard()){setDirty(false);startTransition(()=>router.refresh());}}
  async function act(value:unknown|FormData,after?:()=>void){setBusy(true);setError('');setSuccess('');try{const multipart=value instanceof FormData;const response=await fetch('/api/admin',{method:'POST',headers:multipart?undefined:{'Content-Type':'application/json'},body:multipart?value:JSON.stringify(value)});const result=await response.json() as {error?:string;warning?:string};if(!response.ok)throw new Error(result.error||'Action failed.');setSuccess(result.warning||'Changes saved.');setDirty(false);after?.();startTransition(()=>router.refresh());}catch(err){setError(err instanceof Error?err.message:'Action failed.');}finally{setBusy(false);}}
