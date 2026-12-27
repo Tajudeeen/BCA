@@ -1,0 +1,44 @@
+.bca-people{border-top:1px solid var(--line);overflow-wrap:anywhere}
+.bca-people h2{font-size:clamp(2rem,4.3vw,4.8rem);letter-spacing:-.055em;line-height:1.04;margin:.35em 0}
+.bca-people h3{font-size:1.42rem;letter-spacing:-.035em;margin:1em 0 .25em}
+.bca-people strong{color:var(--blue);font-weight:500}
+.bca-people p:not(.eyebrow){white-space:pre-line;max-width:60ch;margin:1em 0;font-size:1.07rem}
+.bca-founder{display:flex;align-items:center;gap:clamp(2rem,6vw,7rem)}
+.bca-founder>img,.bca-team img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 28%}
+.bca-founder>img{width:38%;max-width:500px}
+.bca-founder.brief>img{width:24%;max-width:270px}
+.bca-team{margin-block:4rem}
+.bca-team>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:2rem;margin-top:2.5rem}
+.bca-team article{border-top:2px solid var(--blue);padding-top:1rem}
+.publisher{max-width:1150px;margin:auto;color:var(--ink);overflow-wrap:anywhere}
+.publisher header,.pub-actions{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.publisher h1{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.05em;line-height:1.15}
+.publisher h3{font-size:1.1rem;font-weight:600}
+.publisher button{background:white;border:1px solid var(--line);padding:.6rem .85rem;border-radius:7px;font-weight:500;min-height:42px}
+.publisher button:hover,.publisher button[aria-pressed=true]{background:#edf3ff;border-color:var(--blue);color:var(--blue)}
+.publisher .pub-save,.publisher header button{background:var(--blue);color:white}
+.publisher .pub-delete{color:#aa261b;justify-self:start}
+.publisher fieldset{min-width:0;border:0;padding:0;margin:0}
+.pub-actions{position:sticky;top:0;background:var(--paper);padding:1rem 0;z-index:3;margin-bottom:1rem}
+.pub-actions span{flex:1;min-width:130px}
+.pub-layout{display:grid;grid-template-columns:minmax(175px,26%) minmax(0,1fr);gap:1.2rem}
+.pub-layout aside{display:flex;flex-direction:column;gap:.5rem}
+.pub-layout aside button{text-align:left}
+.publisher small{display:block;color:#505967;font-size:.82rem}
+.pub-form,.pub-library{display:grid;align-content:start;gap:1.1rem;background:white;padding:clamp(1rem,2vw,2rem);border:1px solid var(--line);border-radius:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.pub-form .pub-library{padding:1rem 0;border:0;border-radius:0;border-block:1px solid var(--line)}
+.publisher label{display:block;font-size:.91rem;font-weight:600}
+.publisher :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;margin-top:.4rem;padding:.72rem;background:#fafbfc;border:1px solid #c4cad5;border-radius:6px;font-size:1rem;font-weight:400}
+.publisher :is(video,img){max-width:100%;height:auto}
+.publisher .pub-portrait{width:155px;display:block}
+.pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:1rem}
+.pub-grid :is(img,video){width:100%;aspect-ratio:4/3;object-fit:contain;background:#eef0f3}
+.pub-grid button{font-size:.84rem;margin-top:.4rem}
+@media(max-width:740px){
+.bca-founder{flex-direction:column;align-items:flex-start}
+.bca-founder>img,.bca-founder.brief>img{width:100%;max-width:360px}
+.pub-layout{grid-template-columns:minmax(0,1fr)}
+.pub-layout aside{flex-direction:row;overflow:auto;padding-bottom:.6rem}
+.pub-layout aside button{min-width:150px}
+.pub-actions span{flex-basis:100%}
+}

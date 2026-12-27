@@ -10,7 +10,7 @@ export function deskQuery(q:Record<string,string|string[]|undefined>){
  const view=deskViews.includes(string('view') as DeskView)?string('view') as DeskView:'overview';
  const page=Math.max(1,Math.min(100000,Number.parseInt(string('page'),10)||1));
  const status=view==='access'?(['active','expired','revoked'].includes(string('status'))?string('status'):''):(reviewStatuses.includes(string('status'))?string('status'):'');
- return {view,page,q:string('q').trim().slice(0,150),status,kind:enquiryKinds.includes(string('kind'))?string('kind'):'',project:projects.some(p=>p.slug===string('project'))?string('project'):''};
+ return {view,page,q:string('q').trim().slice(0,150),status,kind:enquiryKinds.includes(string('kind'))?string('kind'):'',project:view!=='overview'&&/^[a-z0-9-]{1,90}$/.test(string('project'))?string('project'):''};
 }
 export function validateProjectContent(value:unknown,slug:string){
  const base=projects.find(p=>p.slug===slug);if(!base||!value||typeof value!=='object')throw new Error('Choose an existing project.');

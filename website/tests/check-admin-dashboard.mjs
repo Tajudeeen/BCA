@@ -27,7 +27,8 @@ const db={
 };
 const env={BUCKET:{put:async(key,value)=>storage.set(key,value),delete:async key=>storage.delete(key)}};
 Object.assign(globalThis.__deskTest,{...tables,eq,gt,and,getDb:()=>db,env,isAdmin:async()=>admin,log:async(...event)=>logs.push(event),sameOrigin:req=>req.headers.get('origin')===new URL(req.url).origin});
-const {POST}=await load('const {env,getDb,enquiries,grants,materials,projectContent,isAdmin,log,sameOrigin,validProject,reviewStatuses,validateProjectContent,and,eq,gt}=globalThis.__deskTest;\n'+strip(fs.readFileSync('app/api/admin/route.ts','utf8')));
+globalThis.__deskTest.getCollection=async()=>({collection:{items:projects.projects}});
+const {POST}=await load('const {getCollection,env,getDb,enquiries,grants,materials,projectContent,isAdmin,log,sameOrigin,validProject,reviewStatuses,validateProjectContent,and,eq,gt}=globalThis.__deskTest;\n'+strip(fs.readFileSync('app/api/admin/route.ts','utf8')));
 const request=(value,origin='https://example.test')=>new Request('https://example.test/api/admin',{method:'POST',headers:{origin,...(value instanceof FormData?{}:{'content-type':'application/json'})},body:value instanceof FormData?value:JSON.stringify(value)});
 const review={action:'review',id:'request-1',status:'reviewing',notes:'Call about the project scope.',expectedUpdatedAt:0};
 records.enquiries.set('request-1',{id:'request-1',status:'new',notes:'',updatedAt:0});

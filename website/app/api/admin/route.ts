@@ -2,11 +2,11 @@ import {env} from 'cloudflare:workers';
 import {getDb} from '@/db';
 import {enquiries,grants,materials,projectContent} from '@/db/schema';
 import {isAdmin,log,sameOrigin} from '@/lib/access';
-import {validProject} from '@/lib/projects';
+import {getCollection} from '@/lib/content';
 import {reviewStatuses,validateProjectContent} from '@/lib/admin-model';
 import {and,eq,gt} from 'drizzle-orm';
 const reply=(error:string,status=400)=>Response.json({error},{status,headers:{'Cache-Control':'private, no-store'}});
-const realProject=(value:unknown)=>typeof value==='string'&&value!=='studio'&&validProject(value);
+const realProject=async(value:unknown)=>typeof value==='string'&&value!=='studio'&&(await getCollection()).collection.items.some(p=>p.slug===value);
 const validId=(value:unknown)=>typeof value==='string'&&value.length>0&&value.length<=100;
 const validDays=(value:unknown)=>Number.isInteger(value)&&Number(value)>=1&&Number(value)<=90;
 function fileSignature(bytes:Uint8Array,mime:string){const starts=(signature:number[])=>signature.every((n,i)=>bytes[i]===n);if(mime==='application/pdf')return starts([37,80,68,70,45]);if(mime==='image/png')return starts([137,80,78,71,13,10,26,10]);if(mime==='image/jpeg')return starts([255,216,255]);if(mime==='image/webp')return starts([82,73,70,70])&&[87,69,66,80].every((n,i)=>bytes[i+8]===n);return false;}
@@ -17,7 +17,7 @@ export async function POST(req:Request){
  if((req.headers.get('content-type')||'').includes('multipart/form-data')){
  if(Number(req.headers.get('content-length')||0)>11*1024*1024)return reply('Maximum file size is 10 MB.',413);
  const form=await req.formData();const file=form.get('file');const project=String(form.get('project')||'');const title=String(form.get('title')||'').trim();
- if(!(file instanceof File)||file.size>10*1024*1024||!file.size||!realProject(project)||!title||title.length>200)return reply('Choose a project, title and a PDF or image up to 10 MB.');
+ if(!(file instanceof File)||file.size>10*1024*1024||!file.size||!await realProject(project)||!title||title.length>200)return reply('Choose a project, title and a PDF or image up to 10 MB.');
  const bytes=await file.arrayBuffer();if(!fileSignature(new Uint8Array(bytes),file.type))return reply('The file contents must match a supported PDF, PNG, JPEG or WebP format.');
  if(!env.BUCKET)return reply('Private storage is unavailable.',503);
  const id=crypto.randomUUID();const objectKey=`private/${project}/${id}`;await env.BUCKET.put(objectKey,bytes,{httpMetadata:{contentType:file.type}});
@@ -32,7 +32,7 @@ export async function POST(req:Request){
  const updated=await db.update(enquiries).set({status:d.status,notes:d.notes.trim(),updatedAt:Math.max(Date.now(),found.updatedAt+1)}).where(and(eq(enquiries.id,d.id),eq(enquiries.updatedAt,d.expectedUpdatedAt))).returning();if(!updated.length)return reply('This enquiry changed. Refresh before saving.',409);
  await log('review-enquiry-'+d.status,d.id);
  }else if(d.action==='grant'){
- if(!realProject(d.project)||typeof d.email!=='string'||d.email.length>254||!/^\S+@\S+\.\S+$/.test(d.email.trim())||!validDays(d.days))return reply('Enter an approved email, project and 1 to 90 days.');
+ if(!await realProject(d.project)||typeof d.email!=='string'||d.email.length>254||!/^\S+@\S+\.\S+$/.test(d.email.trim())||!validDays(d.days))return reply('Enter an approved email, project and 1 to 90 days.');
  const email=d.email.trim().toLowerCase();const found=await db.select().from(grants).where(and(eq(grants.email,email),eq(grants.project,d.project),eq(grants.revoked,0),gt(grants.expiresAt,Date.now()))).limit(1);if(found.length)return reply('An active grant already exists. Extend it or revoke it first.',409);
  const id=crypto.randomUUID();await db.insert(grants).values({id,email,project:d.project,expiresAt:Date.now()+d.days*86400000,createdAt:Date.now()});await log('grant-access',id);
  }else if(d.action==='revoke'||d.action==='renew'){
@@ -42,6 +42,7 @@ export async function POST(req:Request){
  if(d.action==='revoke'){await db.update(grants).set({revoked:1}).where(eq(grants.id,d.id));await log('revoke-access',d.id);}
  else{const changed=await db.update(grants).set({expiresAt:Date.now()+d.days*86400000}).where(and(eq(grants.id,d.id),eq(grants.revoked,0))).returning();if(!changed.length)return reply('This grant was revoked. Refresh the dashboard.',409);await log('renew-access',d.id);}
  }else if(d.action==='content'){
+ if((await db.select().from(projectContent).where(eq(projectContent.slug,'@showcase')).limit(1))[0])return reply('Use the new portfolio editor.',409);
  let content;try{content=validateProjectContent(d.content,d.slug);}catch(error){return reply(error instanceof Error?error.message:'Invalid project content.');}
  if(!Number.isSafeInteger(d.expectedUpdatedAt)||d.expectedUpdatedAt<0)return reply('Refresh the project editor before saving.');
  const existing=(await db.select().from(projectContent).where(eq(projectContent.slug,d.slug)).limit(1))[0];if((existing?.updatedAt||0)!==d.expectedUpdatedAt)return reply('This project changed. Refresh before saving.',409);

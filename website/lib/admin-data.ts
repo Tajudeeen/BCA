@@ -1,6 +1,6 @@
 import {getDb} from '@/db';
 import {enquiries,grants,materials,audit,blogPosts,projectContent} from '@/db/schema';
-import {projects,type Project} from '@/lib/projects';
+import {readCollection} from './showcase';
 import {and,count,desc,eq,gt,lte,like,or} from 'drizzle-orm';
 import {deskQuery,pageSize} from './admin-model';
 export async function getDeskData(query:ReturnType<typeof deskQuery>){
@@ -14,7 +14,7 @@ export async function getDeskData(query:ReturnType<typeof deskQuery>){
  db.select().from(audit).orderBy(desc(audit.createdAt)).limit(8),
  db.select().from(enquiries).orderBy(desc(enquiries.createdAt)).limit(5)
  ]);
- const content:Project[]=projects.map(project=>{const row=overrides.find(r=>r.slug===project.slug);return row?{...project,...JSON.parse(row.content),slug:project.slug}:project;});
+ const content=readCollection(overrides).collection.items;
  const counts={enquiries:requestCounts.reduce((n,r)=>n+r.total,0),new:requestCounts.find(r=>r.status==='new')?.total||0,reviewing:requestCounts.find(r=>r.status==='reviewing')?.total||0,active:grantCounts[0]?.total||0,published:postCounts.find(r=>r.status==='published')?.total||0,drafts:postCounts.find(r=>r.status==='draft')?.total||0,files:fileCounts[0]?.total||0,projects:content.length};
  const revisions=Object.fromEntries(overrides.map(v=>[v.slug,v.updatedAt]));
  const conditions=[];
