@@ -17,7 +17,18 @@ write('app/api/enquiries/route.ts',fs.readFileSync(path.join(here,'enquiries.tem
 write('app/api/films/[slug]/route.ts',fs.readFileSync(path.join(here,'films.template.ts'),'utf8'));
 write('lib/owner-auth.ts',fs.readFileSync(path.join(here,'owner.template.ts'),'utf8'));
 write('lib/admin-data.ts',"import {ownerFetch} from './owner-auth';\nimport type {deskQuery} from './admin-model';\nimport type {DeskData} from './admin-types';\nexport type {DeskData} from './admin-types';\nexport async function getDeskData(query:ReturnType<typeof deskQuery>):Promise<DeskData>{return (await ownerFetch('/api/studio/desk?'+new URLSearchParams(Object.entries(query).map(([k,v])=>[k,String(v)])))).data;}\n");
-write('lib/admin-services.ts',"import {ownerFetch} from './owner-auth';\nexport async function getDeskServices():Promise<{database:boolean;files:boolean}>{return (await ownerFetch('/api/studio/desk')).services;}\n");
+write('lib/admin-services.ts',`import {ownerFetch} from './owner-auth';
+import {publicContent} from './backend';
+
+export async function getDeskServices():Promise<{database:boolean;files:boolean}>{
+ return (await ownerFetch('/api/studio/desk')).services;
+}
+
+// Only the publishing backend returns people, including when every profile is hidden.
+export async function supportsPublishing(){
+ return Array.isArray((await publicContent()).people);
+}
+`);
 write('app/api/showcase/[slug]/route.ts',fs.readFileSync(path.join(here,'films.template.ts'),'utf8').replace("const allowed=['ami','orange','ara'];","import {assetId} from '@/lib/showcase';").replace('allowed.includes(slug)','assetId.test(slug)').replace('/api/films/','/api/showcase/'));
 const proxy=fs.readFileSync(path.join(here,'admin-proxy.template.ts'),'utf8');
 for(const route of ['app/api/auth/[...path]/route.ts','app/api/admin/[[...path]]/route.ts','app/api/materials/[id]/route.ts'])write(route,proxy);
